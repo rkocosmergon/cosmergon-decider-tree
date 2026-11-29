@@ -62,7 +62,7 @@ def _zustand(
     heilen: list[dict[str, Any]] | None = None,
     schild: dict[str, Any] | None = None,
     schwelle: Any = SCHWELLE,
-    turnier: dict[str, Any] | None = None,
+    turnier: Any = None,
 ) -> Any:
     felder = felder if felder is not None else [_feld("f1")]
     start: dict[str, Any] = {"available": True}
@@ -86,7 +86,8 @@ def _zustand(
         available_actions=fakten,
         world_briefing=SimpleNamespace(market=SimpleNamespace(buyable=[]), contract_targets=[]),
         compass_preset=kompass,
-        tournament=turnier,
+        tournament=None,
+        marauders=turnier,
     )
 
 
@@ -382,7 +383,7 @@ def test_schild_ohne_fakten_und_server_verneint():
 
 
 def test_schild_bedrohtes_feld_nur_im_turnier_cube_nicht_gueltig():
-    turnier = {"bodies": [{"kind": "tournament", "cube_id": "arena"}, {"kind": "main"}]}
+    turnier = ({"kind": "tournament", "cube_id": "arena"}, {"kind": "main"})
     nur_arena = _zustand(
         felder=[_feld("f1", cube="arena", claim=True)], schild=dict(SCHILD), turnier=turnier
     )
@@ -394,13 +395,15 @@ def test_schild_bedrohtes_feld_nur_im_turnier_cube_nicht_gueltig():
     )
     assert d.is_valid(daheim, "buy_shield") is True
     # der Cube des Hauptkoerpers zaehlt nicht als Arena
-    haupt = {"bodies": [{"kind": "main", "cube_id": "c1"}]}
+    haupt = [{"kind": "main", "cube_id": "c1"}]
     assert d.is_valid(
         _zustand(felder=[_feld("f1", claim=True)], schild=dict(SCHILD), turnier=haupt), "buy_shield"
     )
 
 
-@pytest.mark.parametrize("fremd", ["x", 5, [1], {"bodies": "x"}, {"bodies": [1, "x", None]}])
+@pytest.mark.parametrize(
+    "fremd", ["x", 5, [1], {"bodies": "x"}, [1, "x", None], ({"kind": "tournament"},)]
+)
 def test_schild_fremde_turnierform_werfen_nicht(fremd: Any):
     state = _zustand(felder=[_feld("f1", claim=True)], schild=dict(SCHILD), turnier=fremd)
     assert d.is_valid(state, "buy_shield") is True  # kein lesbarer Turnier-Cube: Hauptwelt

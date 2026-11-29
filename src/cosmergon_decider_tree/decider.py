@@ -1149,9 +1149,11 @@ def _heilplan(state: GameState) -> tuple[str, float, float] | None:
 
 
 def _turnier_cubes(state: GameState) -> set[str]:
-    """Cubes, in denen der Turnierkoerper des Agenten steht (``tournament.bodies[kind=tournament]``)."""
+    """Cubes, in denen ein Turnierkoerper des Agenten steht (``state.marauders``, ``kind`` =
+    ``tournament``). ``tournament.bodies`` nennt weder Art noch Cube."""
     cubes: set[str] = set()
-    for koerper in _liste(_objekt(getattr(state, "tournament", None)).get("bodies")):
+    roh = getattr(state, "marauders", None)
+    for koerper in roh if isinstance(roh, list | tuple) else ():
         if (
             isinstance(koerper, dict)
             and koerper.get("kind") == "tournament"
