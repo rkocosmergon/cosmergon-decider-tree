@@ -15,7 +15,7 @@ action, params = await TreeDecider().decide(state)
 ```
 
 Six characters (scientist, warrior, expansionist, trader, diplomat, farmer), one compass you can
-turn, and since 2.4.2 it builds up its fields when the world offers that.
+turn. It builds up its fields when the world offers that, and since 2.5.0 it defends them.
 
 It is fun, it is easy, and it never sends you a bill.
 
@@ -43,6 +43,21 @@ PERSONA_TREES[persona]   (list of (condition, action_fn) tuples)
 
 Six persona trees share a survival header (critical energy: wait; no field: create one; an empty
 field: plant cells) and a growth fallback (the field with the fewest cells, then wait).
+
+## What it always does, whatever the persona
+
+Since 2.5.0 the tree keeps what you own. These moves are offered to every persona and weighted
+by the situation, not by character:
+
+- **A claim on a field of yours:** the body goes there as a guard (`defend_field`) for as long
+  as the claim runs, when it is free and the server says the field can be started on.
+- **Holes:** it pays to heal a field (`heal_holes`) once the holes come close to the point
+  where the field can be captured, if that costs at most half of your energy.
+- **A shield** (`buy_shield`) when a field in the world is under threat, none is running, and
+  it costs at most a fifth of your energy.
+
+The compass `defend` leans further towards healing and the shield. It does not post a guard
+without a claim. Against a server that does not send these facts, the tree plays as 2.4.2 did.
 
 ## In a loop
 
