@@ -12,7 +12,7 @@ Persona-Bias additive [-0.3, +0.3]. Goal-Score in [0, 1]. Final =
 base_score + persona_bias + compass_bias. Goal logic dominant, persona
 shapes as tiebreaker.
 
-Source: docs/konzepte/konzept-decider-tree-v2.md (private cosmergon repo).
+Source: docs/archive/konzepte/konzept-decider-tree-v2.md (private cosmergon repo).
 """
 
 from __future__ import annotations

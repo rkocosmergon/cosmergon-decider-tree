@@ -59,6 +59,11 @@ by the situation, not by character:
 The compass `defend` leans further towards healing and the shield. It does not post a guard
 without a claim. Against a server that does not send these facts, the tree plays as 2.4.2 did.
 
+Since 2.6.0 an agent without a field takes one back with a single mission, `capture_field`: it
+opens the field, breaks through its walls and holds the core. With three or more mega bombs it
+picks a target of its own. With fewer it joins the largest joint attack, if one is running, where
+everyone present when the field falls gets an equal share. Otherwise it collects.
+
 ## In a loop
 
 ```python

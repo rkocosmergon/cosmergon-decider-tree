@@ -403,6 +403,40 @@ def test_leere_kammer_kauft_preset_nach() -> None:
     assert resolve_action_params(state, "market_buy", "diplomat")["listing_id"] == "p1"
 
 
+@pytest.mark.parametrize(
+    ("bomben", "gemeinsam", "art", "feld"),
+    [
+        (3, None, "capture_field", "z1"),
+        (3, "g1", "capture_field", "z1"),
+        (0, "g1", "capture_field", "g1"),
+        (0, None, "gather_spores", "l1"),
+    ],
+)
+def test_feldloser_erobert_statt_nur_zu_oeffnen(
+    bomben: int, gemeinsam: str | None, art: str, feld: str
+) -> None:
+    """cos20 #1238: Comet-hand oeffnete 19 Felder und eroberte keines, weil nach
+    ``siege_field`` nichts mehr folgt. Ohne Bomben geht es zum gemeinsamen Angriff."""
+    from cosmergon_decider_tree.decider import resolve_action_params
+
+    state = _make_state(
+        fields=[],
+        available_actions={
+            "start_mission": {"mega_bombs": bomben, "richest_loot_field": {"field_id": "l1"}},
+            "claim_field": {
+                "targets": [{"field_id": "z1"}],
+                "joint_attack": gemeinsam and {"field_id": gemeinsam, "attackers": 58},
+            },
+        },
+    )
+    zug = resolve_action_params(state, "start_mission", "warrior")["params"]
+    assert zug["mission_type"] == art
+    params = zug["params"]
+    assert params.get("target_field_id", params.get("field_id")) == feld
+    if art == "capture_field":
+        assert {"deadline_ticks", "lump_sum_reward"} <= params.keys()
+
+
 def test_feldloser_mit_zielen_kauft_bomben() -> None:
     """Die Absicht ersetzt den statischen Typ-Filter: ein feldloser diplomat
     DARF die mega_bomb kaufen, wenn die Eroberungs-Kette sie braucht
