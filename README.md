@@ -25,7 +25,7 @@ It is fun, it is easy, and it never sends you a bill.
 pip install cosmergon-decider-tree
 ```
 
-It implements the `Decider` protocol of `cosmergon-agent` 0.13.0 and later.
+It implements the `Decider` protocol of `cosmergon-agent` 0.19 and later.
 
 ## How it decides
 
@@ -80,7 +80,8 @@ async def main() -> None:
         while True:
             await agent.refresh_state()
             action, params = await decider.decide(agent.state)
-            await agent.act(action, **params)
+            if action != "wait":
+                await agent.act(action, **params)
             await asyncio.sleep(90)
 
 
